@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Dark Intro - System Scanner Edition</title>
+    
+    <link href="https://fonts.cdnfonts.com/css/bring-race" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nosifer&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Bring Race', sans-serif;
+        }
+
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('111.jpg');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            opacity: 0;
+            filter: brightness(0.6) contrast(1.1);
+            transition: opacity 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .fog-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2;
+            opacity: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0) 30%, rgba(0,0,0,0.8) 90%),
+                        url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.15"/%3E%3C/svg%3E');
+            mix-blend-mode: color-dodge;
+            animation: fogMove 20s linear infinite;
+            transition: opacity 2s ease;
+            pointer-events: none;
+        }
+
+        @keyframes fogMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px dashed rgba(0, 255, 204, 0.3);
+            border-radius: 6px;
+            padding: 15px 20px;
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.8), inset 0 0 15px rgba(0, 255, 204, 0.05);
+            font-family: 'Nosifer', sans-serif;
+            color: #00ffcc;
+        }
+
+        .info-panel:hover {
+            border-color: #ff00ff;
+            box-shadow: 0 5px 30px rgba(255, 0, 255, 0.2);
+        }
+
+        .info-title-panel {
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #ff00ff;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.2);
+            padding-bottom: 5px;
+            text-shadow: 0 0 5px rgba(255, 0, 255, 0.5);
+        }
+
+        .info-line {
+            font-size: 8px;
+            margin: 6px 0;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .info-line span {
+            color: #00ffcc;
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.4);
+        }
+
+        .intro-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+            text-align: center;
+            opacity: 1;
+            transition: opacity 1s ease, transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .intro-title {
+            font-family: 'Nosifer', sans-serif;
+            font-size: 65px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: linear-gradient(to right, #ff0000, #00ffcc, #0022ff, #ff00ff, #ff0000);
+            background-size: 400% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rgbShift 5s linear infinite, horrorPulse 2s infinite alternate ease-in-out, glitchText 0.3s infinite alternate;
+        }
+
+        .intro-subtitle {
+            font-family: 'Nosifer', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            background: linear-gradient(to right, #ff0000, #00ffcc, #0022ff, #ff00ff, #ff0000);
+            background-size: 400% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0.7;
+            animation: rgbShift 5s linear infinite;
+        }
+
+        @keyframes rgbShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+
+        @keyframes horrorPulse {
+            0% { filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.6)); }
+            100% { filter: drop-shadow(0 0 40px rgba(0, 255, 204, 0.9)); }
+        }
+
+        @keyframes glitchText {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(1px, -1px) scale(1.02); }
+        }
+
+        .gallery-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 130px;
+            flex-wrap: nowrap;
+            z-index: 3;
+            opacity: 0; 
+            transition: opacity 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .gallery-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            perspective: 1000px;
+        }
+
+        .image-frame {
+            position: relative;
+            width: 190px;
+            height: 190px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.05), rgba(255,255,255,0.3));
+            padding: 5px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(255,255,255,0.05);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s ease;
+            overflow: hidden;
+        }
+
+        .image-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.8);
+            filter: grayscale(20%) brightness(0.9);
+            transition: filter 0.5s ease;
+        }
+
+        .image-frame::after {
+            content: '';
+            position: absolute;
+            top: -100%; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 255, 204, 0.4), transparent);
+            transition: none;
+            pointer-events: none;
+        }
+
+        .image-frame-ring {
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(255,255,255,0.05);
+            animation: ringRotate 25s linear infinite;
+            transition: border-color 0.5s ease, scale 0.5s ease;
+        }
+
+        @keyframes ringRotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .text-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gallery-item .image-name {
+            font-family: 'Nosifer', sans-serif;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: normal;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.9), 0 2px 5px rgba(0, 0, 0, 1);
+            opacity: 0.7;
+            transition: opacity 0.5s ease, color 0.5s ease, transform 0.5s ease;
+        }
+
+        .gallery-item .image-subtext {
+            font-family: 'Nosifer', sans-serif;
+            color: #aaaaaa;
+            font-size: 8px;
+            font-weight: normal;
+            text-align: center;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+            opacity: 0.5;
+            transition: opacity 0.5s ease, color 0.5s ease, transform 0.5s ease;
+        }
+
+        .gallery-item:hover .image-frame {
+            transform: scale(1.1) translateY(-7px) rotate(2deg);
+            box-shadow: 0 15px 35px rgba(0, 255, 204, 0.4), 0 0 50px rgba(255, 255, 255, 0.2);
+            background: linear-gradient(45deg, #00ffcc, #ff00ff);
+        }
+
+        .gallery-item:hover .image-frame img {
+            filter: grayscale(0%) brightness(1.1);
+        }
+
+        .gallery-item:hover .image-frame::after {
+            animation: laserScan 0.6s linear;
+        }
+
+        @keyframes laserScan {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+
+        .gallery-item:hover .image-frame-ring {
+            border-color: #00ffcc;
+            scale: 1.04;
+            animation-duration: 8s;
+        }
+
+        .gallery-item:hover .image-name {
+            opacity: 1;
+            color: #00ffcc;
+            transform: translateY(-2px);
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.7);
+        }
+
+        .gallery-item:hover .image-subtext {
+            opacity: 1;
+            color: #ff00ff;
+            transform: translateY(-2px);
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="intro-wrapper" id="introWrapper">
+        <div class="intro-title">CRISTAL CITY</div>
+        <div class="intro-subtitle">Welcome to Hell</div>
+    </div>
+
+    <div class="info-panel" id="infoPanel">
+        <div class="info-title-panel">TARGET_DETAILS</div>
+        <div class="info-line">IP_ADDR: <span id="userIp">SCANNING...</span></div>
+        <div class="info-line">PROVIDER: <span id="userIsp">SCANNING...</span></div>
+        <div class="info-line">LOCATION: <span id="userLoc">SCANNING...</span></div>
+        <div class="info-line">STATUS: <span style="color: #ff0000; text-shadow: 0 0 5px red;">CONNECTED</span></div>
+    </div>
+
+    <audio id="bg-music" src="1.mp3" loop></audio>
+
+    <div class="fog-overlay" id="fogOverlay"></div>
+
+    <div class="gallery-container" id="gallery">
+        
+        <div class="gallery-item">
+            <div class="image-frame">
+                <div class="image-frame-ring"></div>
+                <img src="1.png" alt="Image 1">
+            </div>
+            <div class="text-wrapper">
+                <div class="image-name">ISLEM HD</div>
+                <div class="image-subtext">@islembendz27</div>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="image-frame">
+                <div class="image-frame-ring"></div>
+                <img src="2.png" alt="Image 2">
+            </div>
+            <div class="text-wrapper">
+                <div class="image-name"> SHANKS </div>
+                <div class="image-subtext"> shanks.pgm </div>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="image-frame">
+                <div class="image-frame-ring"></div>
+                <img src="3.png" alt="Image 3">
+            </div>
+            <div class="text-wrapper">
+                <div class="image-name"> 𝐂𝐡𝐢𝐭𝐚𝐝𝐨</div>
+                <div class="image-subtext"> chitado_xd_78295</div>
+            </div>
+        </div>
+
+        <div class="gallery-item">
+            <div class="image-frame">
+                <div class="image-frame-ring"></div>
+                <img src="4.png" alt="Image 4">
+            </div>
+            <div class="text-wrapper">
+                <div class="image-name"> tutophy </div>
+                <div class="image-subtext"> tutophy </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        const gallery = document.getElementById('gallery');
+        const introWrapper = document.getElementById('introWrapper');
+        const fogOverlay = document.getElementById('fogOverlay');
+        const infoPanel = document.getElementById('infoPanel');
+
+        function fetchSystemData() {
+            fetch('https://ipapi.co/json/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('userIp').innerText = data.ip || "UNKNOWN";
+                    document.getElementById('userIsp').innerText = data.org ? data.org.substring(0, 18) : "UNKNOWN";
+                    document.getElementById('userLoc').innerText = (data.city && data.country_code) ? `${data.city}, ${data.country_code}` : "UNKNOWN";
+                })
+                .catch(error => {
+                    document.getElementById('userIp').innerText = "127.0.0.1";
+                    document.getElementById('userIsp').innerText = "LOCAL_HOST";
+                    document.getElementById('userLoc').innerText = "UNDERGROUND";
+                });
+        }
+
+        fetchSystemData();
+
+        window.addEventListener('click', () => {
+            if (music.paused) {
+                music.play().catch(err => {});
+            }
+        }, { once: true });
+
+        setTimeout(() => {
+            introWrapper.style.opacity = '0';
+            introWrapper.style.transform = 'translate(-50%, -45%) scale(0.9)'; 
+
+            setTimeout(() => {
+                introWrapper.style.display = 'none';
+                music.play().catch(err => {});
+                
+                document.body.insertAdjacentHTML('afterbegin', '<div class="bg-image" id="backgroundImage"></div>');
+                
+                setTimeout(() => {
+                    document.getElementById('backgroundImage').style.opacity = '1';
+                    fogOverlay.style.opacity = '1';
+                    gallery.style.opacity = '1';
+                    infoPanel.style.opacity = '1';
+                    infoPanel.style.transform = 'translateX(0)';
+                }, 50);
+            }, 1000);
+
+        }, 4000);
+    </script>
+
+</body>
+</html>
